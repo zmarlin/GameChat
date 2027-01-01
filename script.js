@@ -1,4 +1,5 @@
-﻿import Game from './src/game.js';
+import Game from './src/game.js';
+import { ZODIAC_SIGNS, fetchDailyHoroscope } from './src/astrology.js';
 
 const game = new Game('medium');
 const chatContainer = document.getElementById('chat-container');
@@ -7,6 +8,13 @@ const guessInput = document.getElementById('guess-input');
 const resetBtn = document.getElementById('reset-btn');
 const difficultySelect = document.getElementById('difficulty-select');
 const guessHistoryEl = document.getElementById('guess-history');
+
+const signSelect = document.getElementById('sign-select');
+const astroDateEl = document.getElementById('astro-date');
+const astroMetaEl = document.getElementById('astro-meta');
+const astroReadingEl = document.getElementById('astro-reading');
+const astroSourceEl = document.getElementById('astro-source');
+const refreshAstroBtn = document.getElementById('refresh-astro-btn');
 
 function renderChatMessage(message, sender = 'bot') {
   const chatMessage = document.createElement('div');
@@ -32,6 +40,21 @@ function startGame() {
   guessInput.focus();
 }
 
+async function loadHoroscope() {
+  const signId = signSelect.value;
+  localStorage.setItem('gamechat_zodiac_sign', signId);
+
+  const signInfo = ZODIAC_SIGNS.find((s) => s.id === signId);
+  astroMetaEl.textContent = signInfo ? `${signInfo.name} | Element: ${signInfo.element}` : '';
+  astroReadingEl.textContent = 'Reading the stars for today...';
+  astroSourceEl.textContent = '';
+
+  const data = await fetchDailyHoroscope(signId);
+  astroDateEl.textContent = data.date;
+  astroReadingEl.textContent = data.reading;
+  astroSourceEl.textContent = `Source: ${data.source}`;
+}
+
 chatForm.addEventListener('submit', (e) => {
   e.preventDefault();
   if (game.isOver) return;
@@ -53,4 +76,13 @@ chatForm.addEventListener('submit', (e) => {
 difficultySelect.addEventListener('change', startGame);
 resetBtn.addEventListener('click', startGame);
 
+signSelect.addEventListener('change', loadHoroscope);
+refreshAstroBtn.addEventListener('click', loadHoroscope);
+
+const savedSign = localStorage.getItem('gamechat_zodiac_sign');
+if (savedSign && ZODIAC_SIGNS.some((s) => s.id === savedSign)) {
+  signSelect.value = savedSign;
+}
+
 startGame();
+loadHoroscope();

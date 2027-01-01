@@ -1,22 +1,22 @@
-GameChat - Guess the Number Chatbot
-===================================
+GameChat & Daily Astrology
+==========================
 
-A browser-based number guessing chatbot built with vanilla HTML, CSS, and JavaScript ES modules.
+A browser-based number guessing chatbot paired with a live Daily Astrology side panel built with vanilla HTML, CSS, and JavaScript ES modules.
 
 Features:
-- Three difficulty levels: Easy (1-50, 10 tries), Medium (1-100, 7 tries), Hard (1-500, 9 tries)
-- Live guess history tracker and duplicate guess detection
-- Instant reset and responsive chat interface
+- Number Guessing Game: Easy (1-50), Medium (1-100), and Hard (1-500) modes with guess limits and history
+- Daily Astrology Panel: Select any of the 12 zodiac signs to fetch today's horoscope reading (saved automatically in localStorage)
 
 Project Structure:
-- index.html   : Main entry point, difficulty selector, and chat interface
-- styles.css   : Layout, header, history bar, and chat bubble styling
-- script.js    : UI event handling, history updates, and DOM rendering
-- src/game.js  : Core Game class logic (number generation, guess limits, validation)
-- README.txt   : Project documentation
+- index.html       : Two-column layout for GameChat and the Daily Astrology panel
+- styles.css       : Responsive flexbox styling for both panels
+- script.js        : UI event handling for the game and zodiac sign selector
+- src/game.js      : Core Game class logic
+- src/astrology.js : Public daily horoscope fetcher with automatic fallback
+- README.txt       : Project documentation
 
 How to Run Locally:
-Because this project uses JavaScript ES modules (import/export), opening index.html directly via file:// will trigger a CORS error in modern browsers. Serve it with a local HTTP server instead:
+Because this project uses JavaScript ES modules (import/export), serve it with a local HTTP server:
 1. Open a terminal in <path-to-repo>
 2. Run: npx serve . (or: python -m http.server 8000)
 3. Open http://localhost:8000 in your browser.

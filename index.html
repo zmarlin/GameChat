@@ -3,27 +3,61 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Guess the Number Chatbot</title>
+  <title>GameChat & Daily Astrology</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div id="chat-wrapper">
-    <header id="chat-header">
-      <h1>GameChat</h1>
-      <select id="difficulty-select" aria-label="Select difficulty">
-        <option value="easy">Easy (1-50)</option>
-        <option value="medium" selected>Medium (1-100)</option>
-        <option value="hard">Hard (1-500)</option>
-      </select>
-    </header>
-    <div id="history-bar">Guesses: <span id="guess-history">None yet</span></div>
-    <div id="chat-container"></div>
-    <form id="chat-form">
-      <input type="number" id="guess-input" min="1" max="100" placeholder="Enter your guess..." required />
-      <button type="submit">Send</button>
-      <button type="button" id="reset-btn">New Game</button>
-    </form>
-  </div>
+  <main id="app-layout">
+    <section id="chat-wrapper" aria-label="Number Guessing Game">
+      <header id="chat-header">
+        <h1>GameChat</h1>
+        <select id="difficulty-select" aria-label="Select difficulty">
+          <option value="easy">Easy (1-50)</option>
+          <option value="medium" selected>Medium (1-100)</option>
+          <option value="hard">Hard (1-500)</option>
+        </select>
+      </header>
+      <div id="history-bar">Guesses: <span id="guess-history">None yet</span></div>
+      <div id="chat-container"></div>
+      <form id="chat-form">
+        <input type="number" id="guess-input" min="1" max="100" placeholder="Enter your guess..." required />
+        <button type="submit">Send</button>
+        <button type="button" id="reset-btn">New Game</button>
+      </form>
+    </section>
+
+    <aside id="astro-wrapper" aria-label="Daily Astrology Reading">
+      <header id="astro-header">
+        <h2>Daily Astrology</h2>
+        <span id="astro-date">Today</span>
+      </header>
+      <div id="astro-controls">
+        <label for="sign-select">Choose your sign:</label>
+        <select id="sign-select">
+          <option value="aries">Aries (Mar 21 - Apr 19)</option>
+          <option value="taurus">Taurus (Apr 20 - May 20)</option>
+          <option value="gemini">Gemini (May 21 - Jun 20)</option>
+          <option value="cancer">Cancer (Jun 21 - Jul 22)</option>
+          <option value="leo">Leo (Jul 23 - Aug 22)</option>
+          <option value="virgo">Virgo (Aug 23 - Sep 22)</option>
+          <option value="libra">Libra (Sep 23 - Oct 22)</option>
+          <option value="scorpio">Scorpio (Oct 23 - Nov 21)</option>
+          <option value="sagittarius">Sagittarius (Nov 22 - Dec 21)</option>
+          <option value="capricorn">Capricorn (Dec 22 - Jan 19)</option>
+          <option value="aquarius">Aquarius (Jan 20 - Feb 18)</option>
+          <option value="pisces">Pisces (Feb 19 - Mar 20)</option>
+        </select>
+      </div>
+      <div id="astro-card">
+        <div id="astro-meta"></div>
+        <p id="astro-reading">Select a zodiac sign to load today's reading...</p>
+      </div>
+      <footer id="astro-footer">
+        <span id="astro-source"></span>
+        <button type="button" id="refresh-astro-btn">Refresh</button>
+      </footer>
+    </aside>
+  </main>
   <script type="module" src="./script.js"></script>
 </body>
 </html>
