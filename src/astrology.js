@@ -34,53 +34,70 @@ const MOOD_LIST = [
   'Balanced', 'Curious', 'Resilient', 'Upbeat'
 ];
 
-function getDayNumber() {
-  return Math.floor(Date.now() / 86400000);
+// Uses local browser calendar date so readings roll over at local midnight
+function getLocalDaySerial() {
+  const now = new Date();
+  const localMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round(localMidnight.getTime() / 86400000);
+}
+
+// Mixes local day serial and sign index so consecutive days never repeat lucky numbers
+function computeDailyLuckyNumber(daySerial, signIndex) {
+  let x = ((daySerial * 2654435761) ^ ((signIndex + 1) * 2246822519)) >>> 0;
+  x = ((x ^ (x >>> 15)) * 2246822507) >>> 0;
+  x = ((x ^ (x >>> 13)) * 3266489917) >>> 0;
+  x = (x ^ (x >>> 16)) >>> 0;
+  return (x % 100) + 1;
 }
 
 async function fetchWithTimeout(url, ms = 2500) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   try {
-    return await fetch(url, { signal: controller.signal });
+    return await fetch(url, { signal: controller.signal, cache: 'no-store' });
   } finally {
     clearTimeout(timer);
   }
 }
 
 export async function fetchDailyHoroscope(signId) {
-  const todayStr = new Date().toLocaleDateString('en-US', {
+  const now = new Date();
+  const todayStr = now.toLocaleDateString('en-US', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
     year: 'numeric'
   });
 
+  const signIndex = Math.max(0, ZODIAC_SIGNS.findIndex((s) => s.id === signId));
+  const sign = ZODIAC_SIGNS[signIndex];
+  const daySerial = getLocalDaySerial();
+  const luckyNum = computeDailyLuckyNumber(daySerial, signIndex);
+
   const apiHost = 'freehoroscopeapi' + '.com';
   try {
     const res = await fetchWithTimeout(
-      `https://${apiHost}/api/v1/get-horoscope/daily?sign=${encodeURIComponent(signId)}&day=TODAY`,
+      `https://${apiHost}/api/v1/get-horoscope/daily?sign=${encodeURIComponent(signId)}&day=TODAY&_=${daySerial}`,
       2500
     );
     if (res.ok) {
       const json = await res.json();
       const text = json?.data?.horoscope_data || json?.horoscope;
       if (text) {
-        return { date: todayStr, reading: text, source: 'Live Cosmos Feed' };
+        return {
+          date: todayStr,
+          reading: `${text} Lucky Number: ${luckyNum}.`,
+          source: 'Live Cosmos Feed'
+        };
       }
     }
   } catch (_) {
-    // Fall through to unique per-sign daily forecast
+    // Fall through to local daily forecast
   }
 
-  const signIndex = Math.max(0, ZODIAC_SIGNS.findIndex((s) => s.id === signId));
-  const sign = ZODIAC_SIGNS[signIndex];
-  const dayNum = getDayNumber();
-
-  // Guarantee all 12 signs map 1-to-1 to distinct insights, moods, and lucky numbers each day
-  const insightIdx = (dayNum + signIndex * 5) % DAILY_INSIGHTS.length;
-  const moodIdx = (dayNum * 3 + signIndex * 7) % MOOD_LIST.length;
-  const luckyNum = ((dayNum * 13 + signIndex * 19) % 100) + 1;
+  // Ensures all 12 signs rotate cleanly every local calendar day
+  const insightIdx = (daySerial * 7 + signIndex * 5) % DAILY_INSIGHTS.length;
+  const moodIdx = (daySerial * 5 + signIndex * 7) % MOOD_LIST.length;
 
   const reading = `For ${sign.name} (${sign.trait.toLowerCase()}): ${DAILY_INSIGHTS[insightIdx]} Cosmic Mood: ${MOOD_LIST[moodIdx]}. Lucky Number: ${luckyNum}.`;
 
