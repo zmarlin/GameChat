@@ -18,9 +18,10 @@ test('invalid and duplicate guesses do not consume attempts', () => {
   const game = new Game('easy');
   assert.match(game.checkGuess(0), /valid whole number/);
   assert.match(game.checkGuess(1.5), /valid whole number/);
-  game.checkGuess(1);
+  const wrongGuess = game.number === 1 ? 2 : 1;
+  game.checkGuess(wrongGuess);
   const remaining = game.getRemainingGuesses();
-  assert.match(game.checkGuess(1), /already guessed/);
+  assert.match(game.checkGuess(wrongGuess), /already guessed/);
   assert.equal(game.getRemainingGuesses(), remaining);
 });
 
@@ -34,11 +35,10 @@ test('correct guess wins and ends game', () => {
 
 test('using all allowed guesses ends game', () => {
   const game = new Game('easy');
-  const wrong = game.number === 1 ? 2 : 1;
-  for (let i = 0; i < game.maxGuesses; i++) {
-    const guess = wrong === game.number ? wrong + i + 1 : wrong + i;
-    game.checkGuess(guess);
-  }
+  const wrongGuesses = Array.from({ length: game.maxNumber }, (_, i) => i + 1)
+    .filter((guess) => guess !== game.number)
+    .slice(0, game.maxGuesses);
+  for (const guess of wrongGuesses) game.checkGuess(guess);
   assert.equal(game.isOver, true);
   assert.equal(game.getRemainingGuesses(), 0);
 });
