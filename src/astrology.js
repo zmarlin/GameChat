@@ -83,5 +83,5 @@ export async function fetchDailyHoroscope(signId, isRefresh = false) {
   const s1 = hash(day, idx, 1 + refreshCount), s2 = hash(day, idx, 2 + refreshCount), s3 = hash(day, idx, 3 + refreshCount), s4 = hash(day, idx, 4);
   const cList = CURRENTS[sign.element];
   const reading = `With ${sign.ruler} guiding your ${sign.element} energy today, your ${sign.trait} side is ${cList[s1 % cList.length]}. ${FOCUS[s2 % FOCUS.length]} ${EVENING[s3 % EVENING.length]} Lucky Color: ${COLORS[s4 % COLORS.length]} | Power Hour: ${HOURS[(s4 >> 4) % HOURS.length]} | Lucky Number: ${luckyNum}.`;
-  return { date: todayStr, reading, source: 'Cosmic Star Engine (Offline)', sourceUrl: '', luckyNumber: luckyNum };
+  return { date: todayStr, reading, source: `Cosmic Star Engine (${lastErr})`, sourceUrl: '', luckyNumber: luckyNum };
 }
