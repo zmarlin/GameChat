@@ -14,32 +14,35 @@ export const ZODIAC_SIGNS = [
 ];
 
 const DAILY_INSIGHTS = [
-  'Trust your first instinct todayâ€”a small shift in perspective unlocks an easy win.',
+  'Trust your first instinct today -- a small shift in perspective unlocks an easy win.',
   'Focus on finishing one lingering task before starting something brand new.',
   'An unexpected message or conversation brings helpful clarity later today.',
   'Patience pays off today; steady, methodical progress beats rushing ahead.',
-  'Your creative energy is peakingâ€”write down fresh ideas before they slip away.',
+  'Your creative energy is peaking -- write down fresh ideas before they slip away.',
   'Take a brief step back from distractions and prioritize what truly matters.',
   'A calculated risk works in your favor if you pay close attention to the details.',
-  'Collaborating with someone who sees the opposite angle will sharpen your plan.'
+  'Collaborating with someone who sees the opposite angle will sharpen your plan.',
+  'Clear communication opens a door you thought was closed earlier this week.',
+  'Channel your momentum into organizing one area of your routine for smooth sailing.',
+  'Stay flexible when plans shift this afternoon; an even better option is emerging.',
+  'Your natural strengths shine when you take the lead on a practical problem.'
 ];
 
-function getDailySeed(signId) {
-  const today = new Date().toISOString().slice(0, 10);
-  const str = `${today}-${signId}`;
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
-  }
-  return hash;
+const MOOD_LIST = [
+  'Focused', 'Optimistic', 'Reflective', 'Energized',
+  'Calm', 'Sharp', 'Inspired', 'Determined',
+  'Balanced', 'Curious', 'Resilient', 'Upbeat'
+];
+
+function getDayNumber() {
+  return Math.floor(Date.now() / 86400000);
 }
 
 async function fetchWithTimeout(url, ms = 2500) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   try {
-    const response = await fetch(url, { signal: controller.signal });
-    return response;
+    return await fetch(url, { signal: controller.signal });
   } finally {
     clearTimeout(timer);
   }
@@ -67,18 +70,23 @@ export async function fetchDailyHoroscope(signId) {
       }
     }
   } catch (_) {
-    // Immediately fall back without hanging
+    // Fall through to unique per-sign daily forecast
   }
 
-  const seed = getDailySeed(signId);
-  const luckyNum = (seed % 100) + 1;
-  const moodList = ['Focused', 'Optimistic', 'Reflective', 'Energized', 'Calm', 'Sharp'];
-  const mood = moodList[(seed >> 3) % moodList.length];
-  const msg = DAILY_INSIGHTS[seed % DAILY_INSIGHTS.length];
+  const signIndex = Math.max(0, ZODIAC_SIGNS.findIndex((s) => s.id === signId));
+  const sign = ZODIAC_SIGNS[signIndex];
+  const dayNum = getDayNumber();
+
+  // Guarantee all 12 signs map 1-to-1 to distinct insights, moods, and lucky numbers each day
+  const insightIdx = (dayNum + signIndex * 5) % DAILY_INSIGHTS.length;
+  const moodIdx = (dayNum * 3 + signIndex * 7) % MOOD_LIST.length;
+  const luckyNum = ((dayNum * 13 + signIndex * 19) % 100) + 1;
+
+  const reading = `For ${sign.name} (${sign.trait.toLowerCase()}): ${DAILY_INSIGHTS[insightIdx]} Cosmic Mood: ${MOOD_LIST[moodIdx]}. Lucky Number: ${luckyNum}.`;
 
   return {
     date: todayStr,
-    reading: `${msg} Cosmic Mood: ${mood}. Lucky Number: ${luckyNum}.`,
+    reading,
     source: 'Daily Star Forecast'
   };
 }
