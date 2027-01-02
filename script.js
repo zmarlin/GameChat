@@ -153,7 +153,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 
 if (installBtn) {
   installBtn.addEventListener('click', async () => {
-    if (!deferredInstallPrompt) return;
+    if (!deferredInstallPrompt) { alert("To install: click the Install icon on the right side of your browser address bar (or Menu -> Apps -> Install GameChat). If already installed, check your Desktop/Start Menu!"); return; }
     deferredInstallPrompt.prompt();
     const { outcome } = await deferredInstallPrompt.userChoice;
     if (outcome === 'accepted') {
