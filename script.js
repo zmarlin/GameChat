@@ -113,3 +113,24 @@ if (savedSign && ZODIAC_SIGNS.some((s) => s.id === savedSign)) {
 
 startGame();
 loadHoroscope();
+const themeToggle = document.getElementById('theme-toggle');
+
+function applyTheme(theme) {
+  const isDark = theme === 'dark';
+  document.body.classList.toggle('dark-mode', isDark);
+  if (themeToggle) {
+    themeToggle.textContent = isDark ? 'Light' : 'Dark';
+  }
+}
+
+const savedTheme = localStorage.getItem('gamechat_theme') ||
+  (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+applyTheme(savedTheme);
+
+if (themeToggle) {
+  themeToggle.addEventListener('click', () => {
+    const nextTheme = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+    localStorage.setItem('gamechat_theme', nextTheme);
+    applyTheme(nextTheme);
+  });
+}

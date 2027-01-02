@@ -11,11 +11,14 @@
     <section id="chat-wrapper" aria-label="Number Guessing Game">
       <header id="chat-header">
         <h1>GameChat</h1>
-        <select id="difficulty-select" aria-label="Select difficulty">
-          <option value="easy">Easy (1-50)</option>
-          <option value="medium" selected>Medium (1-100)</option>
-          <option value="hard">Hard (1-500)</option>
-        </select>
+        <div class="header-controls">
+          <select id="difficulty-select" aria-label="Select difficulty">
+            <option value="easy">Easy (1-50)</option>
+            <option value="medium" selected>Medium (1-100)</option>
+            <option value="hard">Hard (1-500)</option>
+          </select>
+          <button type="button" id="theme-toggle" aria-label="Toggle dark or light mode">Dark</button>
+        </div>
       </header>
       <div id="history-bar">Guesses: <span id="guess-history">None yet</span></div>
       <div id="chat-container"></div>
