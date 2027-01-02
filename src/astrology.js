@@ -12,12 +12,14 @@ export const ZODIAC_SIGNS = [
   { id: 'aquarius', name: 'Aquarius', dates: 'Jan 20 - Feb 18', element: 'Air', ruler: 'Uranus', trait: 'inventive and independent' },
   { id: 'pisces', name: 'Pisces', dates: 'Feb 19 - Mar 20', element: 'Water', ruler: 'Neptune', trait: 'imaginative and empathetic' }
 ];
+
 const CURRENTS = {
   Fire: ['sparking fresh momentum in your projects', 'pushing you to act on a bold idea', 'amplifying your enthusiasm around others', 'clearing hesitation so you can lead'],
   Earth: ['anchoring your focus on steady progress', 'bringing practical clarity to your routine', 'rewarding patience and follow-through', 'helping turn a plan into solid reality'],
   Air: ['sharpening your communication and problem-solving', 'bringing a timely message your way', 'making brainstorming effortless today', 'helping you connect overlooked dots'],
   Water: ['heightening intuition in conversations', 'encouraging a calm, reflective pace', 'deepening creative inspiration today', 'guiding you toward meaningful connections']
 };
+
 const FOCUS = [
   'A small schedule tweak frees up space for something rewarding.',
   'An unexpected question opens up a smarter approach.',
@@ -26,62 +28,112 @@ const FOCUS = [
   'A brief pause before replying helps steer a talk in the best direction.',
   'Staying adaptable turns a minor detour into an advantage.'
 ];
+
 const EVENING = [
   'Later on, carve out quiet time to recharge for tomorrow.',
   'By evening, a casual chat could spark an exciting plan.',
   'Watch for subtle clues -- an answer you want is close.',
   'Letting go of perfectionism wraps up the day on a high note.'
 ];
-const COLORS = ['Cobalt Blue','Emerald Green','Amber Gold','Crimson','Silver','Teal','Violet','Coral','Indigo','Copper','Ivory','Turquoise'];
-const HOURS = ['9:00 AM','11:15 AM','1:30 PM','3:45 PM','6:00 PM','8:20 PM'];
+
+const COLORS = ['Cobalt Blue', 'Emerald Green', 'Amber Gold', 'Crimson', 'Silver', 'Teal', 'Violet', 'Coral', 'Indigo', 'Copper', 'Ivory', 'Turquoise'];
+const HOURS = ['9:00 AM', '11:15 AM', '1:30 PM', '3:45 PM', '6:00 PM', '8:20 PM'];
 let refreshCount = 0;
 
 function daySerial() {
   const n = new Date();
   return Math.round(new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime() / 86400000);
 }
+
 function hash(a, b, s = 0) {
   let x = ((a * 2654435761) ^ ((b + 1) * 2246822519) ^ (s * 374761393)) >>> 0;
   x = ((x ^ (x >>> 15)) * 2246822507) >>> 0;
   return ((x ^ (x >>> 13)) * 3266489917) >>> 0;
 }
-async function timedFetch(u, ms = 2500) {
-  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
-  try { return await fetch(u, { signal: c.signal, cache: 'no-store' }); } finally { clearTimeout(t); }
+
+async function timedFetch(u, ms = 3000) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  try {
+    return await fetch(u, { signal: c.signal, cache: 'no-store' });
+  } finally {
+    clearTimeout(t);
+  }
 }
 
 export async function fetchDailyHoroscope(signId, isRefresh = false) {
   if (isRefresh) refreshCount++;
-  const todayStr = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-  const idx = Math.max(0, ZODIAC_SIGNS.findIndex(s => s.id === signId));
+  const todayStr = new Date().toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
+
+  const idx = Math.max(0, ZODIAC_SIGNS.findIndex((s) => s.id === signId));
   const sign = ZODIAC_SIGNS[idx];
   const day = daySerial();
   const luckyNum = (hash(day, idx, 99) % 100) + 1;
 
   const h1 = 'https://' + 'freehoroscopeapi' + '.com';
+  const apiTarget = h1 + '/api/v1/get-horoscope/daily?sign=' + encodeURIComponent(signId);
+  const proxyUrl = 'https://api.' + 'allorigins.win/get?url=' + encodeURIComponent(apiTarget);
+  let lastErr = 'Offline';
+
+  // 1. Direct FreeHoroscopeAPI call
   try {
-    const r1 = await timedFetch(`${h1}/api/v1/get-horoscope/daily?sign=${signId}&day=TODAY&_=${day}`, 2500);
-    if (r1.ok) {
-      const j1 = await r1.json();
-      const t1 = j1?.data?.horoscope_data || j1?.horoscope;
-      if (t1) return { date: todayStr, reading: `${t1} Lucky Number: ${luckyNum}.`, source: 'FreeHoroscopeAPI', sourceUrl: h1, luckyNumber: luckyNum };
+    const rDirect = await timedFetch(apiTarget, 3000);
+    if (rDirect.ok) {
+      const jDirect = await rDirect.json();
+      const txt = jDirect?.data?.horoscope || jDirect?.horoscope;
+      if (txt) {
+        return {
+          date: todayStr,
+          reading: `${txt} Lucky Number: ${luckyNum}.`,
+          source: 'Powered by FreeHoroscopeAPI',
+          sourceUrl: h1,
+          luckyNumber: luckyNum
+        };
+      }
+    } else {
+      lastErr = 'HTTP ' + rDirect.status;
+    }
+  } catch (e) {
+    lastErr = e && e.name === 'AbortError' ? 'Timeout' : 'CORS/Network';
+  }
+
+  // 2. AllOrigins CORS proxy fallback for FreeHoroscopeAPI
+  try {
+    const rProxy = await timedFetch(proxyUrl, 4000);
+    if (rProxy.ok) {
+      const wrapper = await rProxy.json();
+      const parsed = wrapper && wrapper.contents ? JSON.parse(wrapper.contents) : null;
+      const txtProxy = parsed?.data?.horoscope || parsed?.horoscope;
+      if (txtProxy) {
+        return {
+          date: todayStr,
+          reading: `${txtProxy} Lucky Number: ${luckyNum}.`,
+          source: 'Powered by FreeHoroscopeAPI',
+          sourceUrl: h1,
+          luckyNumber: luckyNum
+        };
+      }
     }
   } catch (_) {}
 
-  const h2 = 'https://api.' + 'rss2json.com';
-  const rss = 'https://www.' + 'live-astro.com';
-  try {
-    const r2 = await timedFetch(`${h2}/v1/api.json?rss_url=${encodeURIComponent(rss + '/partner/pages/daily.rss')}&_=${day}`, 3000);
-    if (r2.ok) {
-      const j2 = await r2.json();
-      const m = (j2?.items || []).find(i => (i.title || '').toLowerCase().includes(sign.name.toLowerCase()));
-      const raw = (m?.description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-      if (raw.length > 20) return { date: todayStr, reading: `${raw} Lucky Number: ${luckyNum}.`, source: 'Daily Horoscope RSS', sourceUrl: m.link || rss, luckyNumber: luckyNum };
-    }
-  } catch (_) {}
-
-  const s1 = hash(day, idx, 1 + refreshCount), s2 = hash(day, idx, 2 + refreshCount), s3 = hash(day, idx, 3 + refreshCount), s4 = hash(day, idx, 4);
+  // 3. Procedural multi-clause generator
+  const s1 = hash(day, idx, 1 + refreshCount);
+  const s2 = hash(day, idx, 2 + refreshCount);
+  const s3 = hash(day, idx, 3 + refreshCount);
+  const s4 = hash(day, idx, 4);
   const cList = CURRENTS[sign.element];
   const reading = `With ${sign.ruler} guiding your ${sign.element} energy today, your ${sign.trait} side is ${cList[s1 % cList.length]}. ${FOCUS[s2 % FOCUS.length]} ${EVENING[s3 % EVENING.length]} Lucky Color: ${COLORS[s4 % COLORS.length]} | Power Hour: ${HOURS[(s4 >> 4) % HOURS.length]} | Lucky Number: ${luckyNum}.`;
-  return { date: todayStr, reading, source: `Cosmic Star Engine (${lastErr})`, sourceUrl: '', luckyNumber: luckyNum };
+
+  return {
+    date: todayStr,
+    reading,
+    source: 'Cosmic Star Engine (' + lastErr + ')',
+    sourceUrl: '',
+    luckyNumber: luckyNum
+  };
 }
