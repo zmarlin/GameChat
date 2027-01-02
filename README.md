@@ -1,27 +1,49 @@
-GameChat & Daily Astrology
-==========================
+# GameChat & Daily Astrology
 
-A browser-based number guessing chatbot paired with a live Daily Astrology side panel built with vanilla HTML, CSS, and JavaScript ES modules.
+A lightweight browser-based number guessing game with a daily astrology panel. Built with vanilla HTML, CSS, and JavaScript ES modules.
 
-Features:
-- Number Guessing Game: Easy (1-50), Medium (1-100), and Hard (1-500) modes with guess limits and history
-- Daily Astrology Panel: Select any of the 12 zodiac signs to fetch today's horoscope reading (saved automatically in localStorage), plus a 'Read to Me' voice button
-- Dark / Light Mode: Toggle themes anytime in the header (saved automatically in localStorage)
-- Installable Desktop App (PWA): Click 'Install App' in the header (or the browser address bar icon) to add a desktop shortcut that opens in a standalone app window
+## Features
 
-Project Structure:
-- index.html       : Two-column layout for GameChat and the Daily Astrology panel
-- styles.css       : Responsive flexbox styling for both panels
-- script.js        : UI event handling for the game and zodiac sign selector
-- src/game.js      : Core Game class logic
-- src/astrology.js : Public daily horoscope fetcher with automatic fallback
-- README.txt       : Project documentation
+- Easy, Medium, and Hard number-guessing modes.
+- Daily horoscope retrieval with validated responses, timeouts, and a local generated fallback.
+- Daily horoscope caching (localStorage when available, in-memory when not).
+- Theme and zodiac preferences that safely degrade when browser storage is blocked.
+- Optional browser text-to-speech.
+- Installable Progressive Web App with an offline application-shell cache.
+- Automated tests for core game behavior.
 
-How to Run Locally (Optional):
-Because this project uses JavaScript ES modules (import/export), serve it with a local HTTP server:
-1. Clone the repository: git clone https://github.com/zmarlin/GameChat.git
-2. Open the GameChat folder in VS Code and click 'Go Live' (Live Server extension), or open a terminal inside the GameChat folder and run 'python -m http.server 8000'
-3. If using Python, open http://localhost:8000 in your browser (VS Code opens it automatically).
+## Run locally
 
-Live GitHub Pages URL:
+JavaScript modules and service workers require an HTTP server. From the repository directory, run:
+
+```sh
+python -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Run tests
+
+Requires Node.js 18 or newer:
+
+```sh
+npm test
+```
+
+## Offline behavior
+
+Visit the app once while online so the service worker can cache the application shell. After installation, the core game and local horoscope generator remain available offline. Live horoscope retrieval requires an internet connection; if the API and optional proxy are unavailable, a locally generated reading is shown.
+
+The service worker caches same-origin app files only. Third-party API requests are deliberately left to the browser/network.
+
+## Recovery and safe deployment
+
+- `main` remains the production branch.
+- `stable` is the untouched pre-change snapshot.
+- `development` contains proposed fixes and tests.
+- Review and test the development branch before merging it into main.
+- To restore the original code, use the `stable` branch as the source for a revert or recovery pull request.
+
+## Live application
+
 https://zmarlin.github.io/GameChat/
