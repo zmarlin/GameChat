@@ -253,3 +253,5 @@ body.dark-mode #astro-meta {
   padding: 6px 12px;
   font-size: 0.82rem;
 }
+#install-btn { background-color: #28a745; color: #fff; padding: 5px 10px; font-size: 0.85rem; }
+#install-btn[hidden] { display: none; }
