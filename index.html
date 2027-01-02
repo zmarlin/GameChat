@@ -50,8 +50,12 @@
         <p id="astro-reading">Select a zodiac sign to load today's reading...</p>
       </div>
       <footer id="astro-footer">
-        <span id="astro-source"></span>
-        <button type="button" id="read-astro-btn">Read to Me</button><button type="button" id="lucky-guess-btn">Guess Lucky #</button><button type="button" id="refresh-astro-btn">Refresh</button>
+        <div class="astro-btn-group">
+          <button type="button" id="read-astro-btn" class="astro-btn">Read to Me</button>
+          <button type="button" id="lucky-guess-btn" class="astro-btn">Guess Lucky #</button>
+          <button type="button" id="refresh-astro-btn" class="astro-btn astro-btn-secondary">Refresh</button>
+        </div>
+        <div id="astro-source"></div>
       </footer>
     </aside>
   </main>

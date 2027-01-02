@@ -231,31 +231,50 @@ body.dark-mode #astro-meta {
   font-size: 0.95rem;
 }
 
-#astro-footer {
-  border-top: 1px solid var(--border-astro);
-  padding: 10px 16px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
-
-#lucky-guess-btn {
-  background-color: #28a745;
-  padding: 6px 10px;
-  font-size: 0.82rem;
-  margin-right: 6px;
-}
-
-#refresh-astro-btn {
-  background-color: var(--accent-astro);
-  padding: 6px 12px;
-  font-size: 0.82rem;
-}
 #install-btn { background-color: #28a745; color: #fff; padding: 5px 10px; font-size: 0.85rem; }
 #install-btn[hidden] { display: none; }
 
 body { flex-direction: column; align-items: center; } #top-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; } #top-bar h1 { margin: 0; font-size: 1.2rem; } #top-bar #theme-toggle { background: var(--accent-chat); border: none; }
 
-#read-astro-btn { background-color: #17a2b8; color: #fff; padding: 6px 10px; font-size: 0.82rem; margin-right: 6px; }
+
+#astro-footer {
+  border-top: 1px solid var(--border-astro);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.astro-btn-group {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.astro-btn {
+  flex: 1;
+  height: 36px;
+  padding: 0 10px;
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: 6px;
+  background-color: var(--accent-astro);
+  color: #ffffff;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.astro-btn-secondary {
+  background-color: transparent;
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+}
+
+#astro-source {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: right;
+}
