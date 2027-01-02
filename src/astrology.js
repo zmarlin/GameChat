@@ -1,107 +1,87 @@
 export const ZODIAC_SIGNS = [
-  { id: 'aries', name: 'Aries', dates: 'Mar 21 - Apr 19', element: 'Fire', trait: 'Bold & Energetic' },
-  { id: 'taurus', name: 'Taurus', dates: 'Apr 20 - May 20', element: 'Earth', trait: 'Grounded & Patient' },
-  { id: 'gemini', name: 'Gemini', dates: 'May 21 - Jun 20', element: 'Air', trait: 'Curious & Quick' },
-  { id: 'cancer', name: 'Cancer', dates: 'Jun 21 - Jul 22', element: 'Water', trait: 'Intuitive & Protective' },
-  { id: 'leo', name: 'Leo', dates: 'Jul 23 - Aug 22', element: 'Fire', trait: 'Confident & Expressive' },
-  { id: 'virgo', name: 'Virgo', dates: 'Aug 23 - Sep 22', element: 'Earth', trait: 'Analytical & Practical' },
-  { id: 'libra', name: 'Libra', dates: 'Sep 23 - Oct 22', element: 'Air', trait: 'Balanced & Diplomatic' },
-  { id: 'scorpio', name: 'Scorpio', dates: 'Oct 23 - Nov 21', element: 'Water', trait: 'Focused & Perceptive' },
-  { id: 'sagittarius', name: 'Sagittarius', dates: 'Nov 22 - Dec 21', element: 'Fire', trait: 'Adventurous & Optimistic' },
-  { id: 'capricorn', name: 'Capricorn', dates: 'Dec 22 - Jan 19', element: 'Earth', trait: 'Disciplined & Strategic' },
-  { id: 'aquarius', name: 'Aquarius', dates: 'Jan 20 - Feb 18', element: 'Air', trait: 'Inventive & Independent' },
-  { id: 'pisces', name: 'Pisces', dates: 'Feb 19 - Mar 20', element: 'Water', trait: 'Imaginative & Empathetic' }
+  { id: 'aries', name: 'Aries', dates: 'Mar 21 - Apr 19', element: 'Fire', ruler: 'Mars', trait: 'bold and energetic' },
+  { id: 'taurus', name: 'Taurus', dates: 'Apr 20 - May 20', element: 'Earth', ruler: 'Venus', trait: 'grounded and patient' },
+  { id: 'gemini', name: 'Gemini', dates: 'May 21 - Jun 20', element: 'Air', ruler: 'Mercury', trait: 'curious and quick' },
+  { id: 'cancer', name: 'Cancer', dates: 'Jun 21 - Jul 22', element: 'Water', ruler: 'the Moon', trait: 'intuitive and protective' },
+  { id: 'leo', name: 'Leo', dates: 'Jul 23 - Aug 22', element: 'Fire', ruler: 'the Sun', trait: 'confident and expressive' },
+  { id: 'virgo', name: 'Virgo', dates: 'Aug 23 - Sep 22', element: 'Earth', ruler: 'Mercury', trait: 'analytical and practical' },
+  { id: 'libra', name: 'Libra', dates: 'Sep 23 - Oct 22', element: 'Air', ruler: 'Venus', trait: 'balanced and diplomatic' },
+  { id: 'scorpio', name: 'Scorpio', dates: 'Oct 23 - Nov 21', element: 'Water', ruler: 'Pluto', trait: 'focused and perceptive' },
+  { id: 'sagittarius', name: 'Sagittarius', dates: 'Nov 22 - Dec 21', element: 'Fire', ruler: 'Jupiter', trait: 'adventurous and optimistic' },
+  { id: 'capricorn', name: 'Capricorn', dates: 'Dec 22 - Jan 19', element: 'Earth', ruler: 'Saturn', trait: 'disciplined and strategic' },
+  { id: 'aquarius', name: 'Aquarius', dates: 'Jan 20 - Feb 18', element: 'Air', ruler: 'Uranus', trait: 'inventive and independent' },
+  { id: 'pisces', name: 'Pisces', dates: 'Feb 19 - Mar 20', element: 'Water', ruler: 'Neptune', trait: 'imaginative and empathetic' }
 ];
-
-const DAILY_INSIGHTS = [
-  'Trust your first instinct today -- a small shift in perspective unlocks an easy win.',
-  'Focus on finishing one lingering task before starting something brand new.',
-  'An unexpected message or conversation brings helpful clarity later today.',
-  'Patience pays off today; steady, methodical progress beats rushing ahead.',
-  'Your creative energy is peaking -- write down fresh ideas before they slip away.',
-  'Take a brief step back from distractions and prioritize what truly matters.',
-  'A calculated risk works in your favor if you pay close attention to the details.',
-  'Collaborating with someone who sees the opposite angle will sharpen your plan.',
-  'Clear communication opens a door you thought was closed earlier this week.',
-  'Channel your momentum into organizing one area of your routine for smooth sailing.',
-  'Stay flexible when plans shift this afternoon; an even better option is emerging.',
-  'Your natural strengths shine when you take the lead on a practical problem.'
+const CURRENTS = {
+  Fire: ['sparking fresh momentum in your projects', 'pushing you to act on a bold idea', 'amplifying your enthusiasm around others', 'clearing hesitation so you can lead'],
+  Earth: ['anchoring your focus on steady progress', 'bringing practical clarity to your routine', 'rewarding patience and follow-through', 'helping turn a plan into solid reality'],
+  Air: ['sharpening your communication and problem-solving', 'bringing a timely message your way', 'making brainstorming effortless today', 'helping you connect overlooked dots'],
+  Water: ['heightening intuition in conversations', 'encouraging a calm, reflective pace', 'deepening creative inspiration today', 'guiding you toward meaningful connections']
+};
+const FOCUS = [
+  'A small schedule tweak frees up space for something rewarding.',
+  'An unexpected question opens up a smarter approach.',
+  'Finishing one lingering detail sets off a smooth chain reaction.',
+  'Trusting your first instinct keeps a simple choice uncomplicated.',
+  'A brief pause before replying helps steer a talk in the best direction.',
+  'Staying adaptable turns a minor detour into an advantage.'
 ];
-
-const MOOD_LIST = [
-  'Focused', 'Optimistic', 'Reflective', 'Energized',
-  'Calm', 'Sharp', 'Inspired', 'Determined',
-  'Balanced', 'Curious', 'Resilient', 'Upbeat'
+const EVENING = [
+  'Later on, carve out quiet time to recharge for tomorrow.',
+  'By evening, a casual chat could spark an exciting plan.',
+  'Watch for subtle clues -- an answer you want is close.',
+  'Letting go of perfectionism wraps up the day on a high note.'
 ];
+const COLORS = ['Cobalt Blue','Emerald Green','Amber Gold','Crimson','Silver','Teal','Violet','Coral','Indigo','Copper','Ivory','Turquoise'];
+const HOURS = ['9:00 AM','11:15 AM','1:30 PM','3:45 PM','6:00 PM','8:20 PM'];
+let refreshCount = 0;
 
-// Uses local browser calendar date so readings roll over at local midnight
-function getLocalDaySerial() {
-  const now = new Date();
-  const localMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round(localMidnight.getTime() / 86400000);
+function daySerial() {
+  const n = new Date();
+  return Math.round(new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime() / 86400000);
 }
-
-// Mixes local day serial and sign index so consecutive days never repeat lucky numbers
-function computeDailyLuckyNumber(daySerial, signIndex) {
-  let x = ((daySerial * 2654435761) ^ ((signIndex + 1) * 2246822519)) >>> 0;
+function hash(a, b, s = 0) {
+  let x = ((a * 2654435761) ^ ((b + 1) * 2246822519) ^ (s * 374761393)) >>> 0;
   x = ((x ^ (x >>> 15)) * 2246822507) >>> 0;
-  x = ((x ^ (x >>> 13)) * 3266489917) >>> 0;
-  x = (x ^ (x >>> 16)) >>> 0;
-  return (x % 100) + 1;
+  return ((x ^ (x >>> 13)) * 3266489917) >>> 0;
+}
+async function timedFetch(u, ms = 2500) {
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+  try { return await fetch(u, { signal: c.signal, cache: 'no-store' }); } finally { clearTimeout(t); }
 }
 
-async function fetchWithTimeout(url, ms = 2500) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ms);
+export async function fetchDailyHoroscope(signId, isRefresh = false) {
+  if (isRefresh) refreshCount++;
+  const todayStr = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  const idx = Math.max(0, ZODIAC_SIGNS.findIndex(s => s.id === signId));
+  const sign = ZODIAC_SIGNS[idx];
+  const day = daySerial();
+  const luckyNum = (hash(day, idx, 99) % 100) + 1;
+
+  const h1 = 'https://' + 'freehoroscopeapi' + '.com';
   try {
-    return await fetch(url, { signal: controller.signal, cache: 'no-store' });
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-export async function fetchDailyHoroscope(signId) {
-  const now = new Date();
-  const todayStr = now.toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric'
-  });
-
-  const signIndex = Math.max(0, ZODIAC_SIGNS.findIndex((s) => s.id === signId));
-  const sign = ZODIAC_SIGNS[signIndex];
-  const daySerial = getLocalDaySerial();
-  const luckyNum = computeDailyLuckyNumber(daySerial, signIndex);
-
-  const apiHost = 'freehoroscopeapi' + '.com';
-  try {
-    const res = await fetchWithTimeout(
-      `https://${apiHost}/api/v1/get-horoscope/daily?sign=${encodeURIComponent(signId)}&day=TODAY&_=${daySerial}`,
-      2500
-    );
-    if (res.ok) {
-      const json = await res.json();
-      const text = json?.data?.horoscope_data || json?.horoscope;
-      if (text) {
-        return {
-          date: todayStr,
-          reading: `${text} Lucky Number: ${luckyNum}.`,
-          source: 'Live Cosmos Feed', luckyNumber: luckyNum };
-      }
+    const r1 = await timedFetch(`${h1}/api/v1/get-horoscope/daily?sign=${signId}&day=TODAY&_=${day}`, 2500);
+    if (r1.ok) {
+      const j1 = await r1.json();
+      const t1 = j1?.data?.horoscope_data || j1?.horoscope;
+      if (t1) return { date: todayStr, reading: `${t1} Lucky Number: ${luckyNum}.`, source: 'FreeHoroscopeAPI', sourceUrl: h1, luckyNumber: luckyNum };
     }
-  } catch (_) {
-    // Fall through to local daily forecast
-  }
+  } catch (_) {}
 
-  // Ensures all 12 signs rotate cleanly every local calendar day
-  const insightIdx = (daySerial * 7 + signIndex * 5) % DAILY_INSIGHTS.length;
-  const moodIdx = (daySerial * 5 + signIndex * 7) % MOOD_LIST.length;
+  const h2 = 'https://api.' + 'rss2json.com';
+  const rss = 'https://www.' + 'live-astro.com';
+  try {
+    const r2 = await timedFetch(`${h2}/v1/api.json?rss_url=${encodeURIComponent(rss + '/partner/pages/daily.rss')}&_=${day}`, 3000);
+    if (r2.ok) {
+      const j2 = await r2.json();
+      const m = (j2?.items || []).find(i => (i.title || '').toLowerCase().includes(sign.name.toLowerCase()));
+      const raw = (m?.description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      if (raw.length > 20) return { date: todayStr, reading: `${raw} Lucky Number: ${luckyNum}.`, source: 'Daily Horoscope RSS', sourceUrl: m.link || rss, luckyNumber: luckyNum };
+    }
+  } catch (_) {}
 
-  const reading = `For ${sign.name} (${sign.trait.toLowerCase()}): ${DAILY_INSIGHTS[insightIdx]} Cosmic Mood: ${MOOD_LIST[moodIdx]}. Lucky Number: ${luckyNum}.`;
-
-  return {
-    date: todayStr,
-    reading,
-    source: 'Daily Star Forecast', luckyNumber: luckyNum };
+  const s1 = hash(day, idx, 1 + refreshCount), s2 = hash(day, idx, 2 + refreshCount), s3 = hash(day, idx, 3 + refreshCount), s4 = hash(day, idx, 4);
+  const cList = CURRENTS[sign.element];
+  const reading = `With ${sign.ruler} guiding your ${sign.element} energy today, your ${sign.trait} side is ${cList[s1 % cList.length]}. ${FOCUS[s2 % FOCUS.length]} ${EVENING[s3 % EVENING.length]} Lucky Color: ${COLORS[s4 % COLORS.length]} | Power Hour: ${HOURS[(s4 >> 4) % HOURS.length]} | Lucky Number: ${luckyNum}.`;
+  return { date: todayStr, reading, source: 'Cosmic Star Engine (Offline)', sourceUrl: '', luckyNumber: luckyNum };
 }

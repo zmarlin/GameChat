@@ -44,7 +44,7 @@ function startGame() {
   guessInput.focus();
 }
 
-async function loadHoroscope() {
+async function loadHoroscope(isRefresh = false) {
   const signId = signSelect.value;
   loadedDateKey = new Date().toDateString();
   localStorage.setItem('gamechat_zodiac_sign', signId);
@@ -54,7 +54,7 @@ async function loadHoroscope() {
   astroReadingEl.textContent = 'Reading the stars for today...';
   astroSourceEl.textContent = '';
 
-  const data = await fetchDailyHoroscope(signId);
+  const data = await fetchDailyHoroscope(signId, isRefresh);
   activeLuckyNum = data.luckyNumber || null;
   astroDateEl.textContent = data.date;
   astroReadingEl.textContent = data.reading;
@@ -83,7 +83,7 @@ difficultySelect.addEventListener('change', startGame);
 resetBtn.addEventListener('click', startGame);
 
 signSelect.addEventListener('change', loadHoroscope);
-refreshAstroBtn.addEventListener('click', loadHoroscope);
+refreshAstroBtn.addEventListener('click', () => loadHoroscope(true));
 
 if (luckyBtn) {
   luckyBtn.addEventListener('click', () => {
