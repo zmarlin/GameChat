@@ -5,7 +5,7 @@ A browser-based number guessing chatbot paired with a live Daily Astrology side 
 
 Features:
 - Number Guessing Game: Easy (1-50), Medium (1-100), and Hard (1-500) modes with guess limits and history
-- Daily Astrology Panel: Select any of the 12 zodiac signs to fetch today's horoscope reading (saved automatically in localStorage)
+- Daily Astrology Panel: Select any of the 12 zodiac signs to fetch today's horoscope reading (saved automatically in localStorage), plus a 'Read to Me' voice button
 - Dark / Light Mode: Toggle themes anytime in the header (saved automatically in localStorage)
 - Installable Desktop App (PWA): Click 'Install App' in the header (or the browser address bar icon) to add a desktop shortcut that opens in a standalone app window
 

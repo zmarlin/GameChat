@@ -167,3 +167,47 @@ window.addEventListener('appinstalled', () => {
   if (installBtn) installBtn.hidden = true;
   deferredInstallPrompt = null;
 });
+const readAstroBtn = document.getElementById('read-astro-btn');
+
+function stopReadingAstrology() {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  if (readAstroBtn) {
+    readAstroBtn.textContent = 'Read to Me';
+  }
+}
+
+if (readAstroBtn) {
+  readAstroBtn.addEventListener('click', () => {
+    if (!('speechSynthesis' in window)) {
+      alert('Sorry, your browser does not support text-to-speech.');
+      return;
+    }
+
+    if (window.speechSynthesis.speaking) {
+      stopReadingAstrology();
+      return;
+    }
+
+    const readingText = astroReadingEl.textContent.trim();
+    if (!readingText) return;
+
+    const signLabel = signSelect.options[signSelect.selectedIndex]?.text.split(' (')[0] || '';
+    const utterance = new SpeechSynthesisUtterance(`${signLabel} horoscope for ${astroDateEl.textContent}. ${readingText}`);
+    utterance.rate = 1.0;
+
+    utterance.onend = () => {
+      readAstroBtn.textContent = 'Read to Me';
+    };
+    utterance.onerror = () => {
+      readAstroBtn.textContent = 'Read to Me';
+    };
+
+    readAstroBtn.textContent = 'Stop';
+    window.speechSynthesis.speak(utterance);
+  });
+}
+
+signSelect.addEventListener('change', stopReadingAstrology);
+refreshAstroBtn.addEventListener('click', stopReadingAstrology);
