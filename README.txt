@@ -18,7 +18,7 @@ Project Structure:
 How to Run Locally (Optional):
 Because this project uses JavaScript ES modules (import/export), serve it with a local HTTP server:
 1. Clone the repository: git clone https://github.com/zmarlin/GameChat.git
-2. Open the GameChat folder in VS Code and click 'Go Live' (Live Server extension), or run 'python -m http.server 8000'
+2. Open the GameChat folder in VS Code and click 'Go Live' (Live Server extension), or open a terminal inside the GameChat folder and run 'python -m http.server 8000'
 3. If using Python, open http://localhost:8000 in your browser (VS Code opens it automatically).
 
 Live GitHub Pages URL:
