@@ -1,67 +1,75 @@
 import Game from './src/game.js';
 import { ZODIAC_SIGNS, fetchDailyHoroscope } from './src/astrology.js';
 
+const $ = (id) => document.getElementById(id);
 const game = new Game('medium');
-const chatContainer = document.getElementById('chat-container');
-const chatForm = document.getElementById('chat-form');
-const guessInput = document.getElementById('guess-input');
-const resetBtn = document.getElementById('reset-btn');
-const difficultySelect = document.getElementById('difficulty-select');
-const guessHistoryEl = document.getElementById('guess-history');
+const chatContainer = $('chat-container');
+const chatForm = $('chat-form');
+const guessInput = $('guess-input');
+const difficultySelect = $('difficulty-select');
+const guessHistoryEl = $('guess-history');
+const signSelect = $('sign-select');
+const astroDateEl = $('astro-date');
+const astroMetaEl = $('astro-meta');
+const astroReadingEl = $('astro-reading');
+const astroSourceEl = $('astro-source');
+const refreshAstroBtn = $('refresh-astro-btn');
+const luckyBtn = $('lucky-guess-btn');
+const readAstroBtn = $('read-astro-btn');
+const themeToggle = $('theme-toggle');
+const installBtn = $('install-btn');
 
-const signSelect = document.getElementById('sign-select');
-const astroDateEl = document.getElementById('astro-date');
-const astroMetaEl = document.getElementById('astro-meta');
-const astroReadingEl = document.getElementById('astro-reading');
-const astroSourceEl = document.getElementById('astro-source');
-const refreshAstroBtn = document.getElementById('refresh-astro-btn');
-const luckyBtn = document.getElementById('lucky-guess-btn');
-const readAstroBtn = document.getElementById('read-astro-btn');
-const themeToggle = document.getElementById('theme-toggle');
-const installBtn = document.getElementById('install-btn');
+const safeStorage = {
+  get(key, fallback = null) {
+    try { return window.localStorage.getItem(key) ?? fallback; }
+    catch (_) { return fallback; }
+  },
+  set(key, value) {
+    try { window.localStorage.setItem(key, String(value)); return true; }
+    catch (_) { return false; }
+  }
+};
 
 let activeLuckyNum = null;
 let loadedDateKey = new Date().toDateString();
 let deferredInstallPrompt = null;
+let horoscopeRequestId = 0;
 
 function renderChatMessage(message, sender = 'bot') {
-  const chatMessage = document.createElement('div');
-  chatMessage.className = `message ${sender}`;
-  chatMessage.textContent = message;
-  chatContainer.appendChild(chatMessage);
+  const el = document.createElement('div');
+  el.className = `message ${sender}`;
+  el.textContent = String(message);
+  chatContainer.appendChild(el);
   chatContainer.scrollTop = chatContainer.scrollHeight;
 }
 
 function updateHistory() {
-  guessHistoryEl.textContent = game.guesses.length > 0 ? game.guesses.join(', ') : 'None yet';
+  guessHistoryEl.textContent = game.guesses.length ? game.guesses.join(', ') : 'None yet';
 }
 
 function startGame() {
-  chatContainer.innerHTML = '';
+  chatContainer.replaceChildren();
   game.reset(difficultySelect.value);
   guessInput.max = game.maxNumber;
   guessInput.placeholder = `Enter 1-${game.maxNumber}...`;
   guessInput.disabled = false;
   guessInput.value = '';
   updateHistory();
-  renderChatMessage(game.play(), 'bot');
+  renderChatMessage(game.play());
   guessInput.focus();
 }
 
 function stopReadingAstrology() {
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-  }
-  if (readAstroBtn) {
-    readAstroBtn.textContent = 'Read to Me';
-  }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  if (readAstroBtn) readAstroBtn.textContent = 'Read to Me';
 }
 
 async function loadHoroscope(isRefresh = false) {
-  stopReadingAstrology();
+  const requestId = ++horoscopeRequestId;
   const signId = signSelect.value;
+  stopReadingAstrology();
   loadedDateKey = new Date().toDateString();
-  localStorage.setItem('gamechat_zodiac_sign', signId);
+  safeStorage.set('gamechat_zodiac_sign', signId);
 
   const signInfo = ZODIAC_SIGNS.find((s) => s.id === signId);
   astroMetaEl.textContent = signInfo ? `${signInfo.name} | Element: ${signInfo.element}` : '';
@@ -70,11 +78,12 @@ async function loadHoroscope(isRefresh = false) {
 
   try {
     const data = await fetchDailyHoroscope(signId, isRefresh);
+    // Ignore stale responses when the user changes signs or refreshes quickly.
+    if (requestId !== horoscopeRequestId) return;
     activeLuckyNum = data.luckyNumber || null;
     astroDateEl.textContent = data.date;
     astroReadingEl.textContent = data.reading;
-
-    astroSourceEl.innerHTML = '';
+    astroSourceEl.replaceChildren();
     if (data.sourceUrl) {
       const link = document.createElement('a');
       link.href = data.sourceUrl;
@@ -87,119 +96,109 @@ async function loadHoroscope(isRefresh = false) {
       astroSourceEl.textContent = `Source: ${data.source}`;
     }
   } catch (err) {
-    astroReadingEl.textContent = `Unable to load reading: ${err.message || err}`;
+    if (requestId !== horoscopeRequestId) return;
+    astroReadingEl.textContent = 'A reading is temporarily unavailable. Please try again.';
+    astroSourceEl.textContent = 'Offline fallback unavailable';
   }
 }
 
-chatForm.addEventListener('submit', (e) => {
-  e.preventDefault();
+chatForm.addEventListener('submit', (event) => {
+  event.preventDefault();
   if (game.isOver) return;
   const guess = guessInput.value.trim();
   if (!guess) return;
-
   renderChatMessage(`You guessed: ${guess}`, 'user');
-  const result = game.checkGuess(guess);
-  renderChatMessage(result, 'bot');
+  renderChatMessage(game.checkGuess(guess));
   updateHistory();
-
   guessInput.value = '';
-  if (game.isOver) {
-    guessInput.disabled = true;
-  }
+  if (game.isOver) guessInput.disabled = true;
 });
 
 difficultySelect.addEventListener('change', startGame);
-resetBtn.addEventListener('click', startGame);
+$('reset-btn').addEventListener('click', startGame);
 signSelect.addEventListener('change', () => loadHoroscope(false));
 refreshAstroBtn.addEventListener('click', () => loadHoroscope(true));
 
-if (luckyBtn) {
-  luckyBtn.addEventListener('click', () => {
-    if (!activeLuckyNum) return;
-    if (game.isOver) startGame();
-    if (activeLuckyNum > game.maxNumber) {
-      difficultySelect.value = 'medium';
-      startGame();
-    }
-    guessInput.value = activeLuckyNum;
-    chatForm.dispatchEvent(new Event('submit'));
-  });
-}
+luckyBtn?.addEventListener('click', () => {
+  if (!activeLuckyNum) return;
+  if (game.isOver) startGame();
+  if (activeLuckyNum > game.maxNumber) {
+    difficultySelect.value = 'medium';
+    startGame();
+  }
+  guessInput.value = String(activeLuckyNum);
+  chatForm.requestSubmit();
+});
 
-if (readAstroBtn) {
-  readAstroBtn.addEventListener('click', () => {
-    if (!('speechSynthesis' in window)) {
-      alert('Sorry, your browser does not support text-to-speech.');
-      return;
-    }
-    if (window.speechSynthesis.speaking) {
-      stopReadingAstrology();
-      return;
-    }
-    const readingText = astroReadingEl.textContent.trim();
-    if (!readingText) return;
-    const signLabel = signSelect.options[signSelect.selectedIndex]?.text.split(' (')[0] || '';
-    const utterance = new SpeechSynthesisUtterance(`${signLabel} horoscope for ${astroDateEl.textContent}. ${readingText}`);
-    utterance.onend = () => { readAstroBtn.textContent = 'Read to Me'; };
-    utterance.onerror = () => { readAstroBtn.textContent = 'Read to Me'; };
-    readAstroBtn.textContent = 'Stop';
-    window.speechSynthesis.speak(utterance);
-  });
-}
+readAstroBtn?.addEventListener('click', () => {
+  if (!('speechSynthesis' in window)) {
+    astroSourceEl.textContent = 'Text-to-speech is not supported by this browser.';
+    return;
+  }
+  if (window.speechSynthesis.speaking) {
+    stopReadingAstrology();
+    return;
+  }
+  const reading = astroReadingEl.textContent.trim();
+  if (!reading) return;
+  const signLabel = signSelect.options[signSelect.selectedIndex]?.text.split(' (')[0] || '';
+  const utterance = new SpeechSynthesisUtterance(`${signLabel} horoscope for ${astroDateEl.textContent}. ${reading}`);
+  utterance.onend = stopReadingAstrology;
+  utterance.onerror = stopReadingAstrology;
+  readAstroBtn.textContent = 'Stop';
+  window.speechSynthesis.speak(utterance);
+});
 
 function applyTheme(theme) {
-  const isDark = theme === 'dark';
-  document.body.classList.toggle('dark-mode', isDark);
-  if (themeToggle) themeToggle.textContent = isDark ? 'Light' : 'Dark';
+  const dark = theme === 'dark';
+  document.body.classList.toggle('dark-mode', dark);
+  if (themeToggle) themeToggle.textContent = dark ? 'Light' : 'Dark';
 }
+const preferredTheme = window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+applyTheme(safeStorage.get('gamechat_theme', preferredTheme));
 
-const savedTheme = localStorage.getItem('gamechat_theme') ||
-  (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-applyTheme(savedTheme);
+themeToggle?.addEventListener('click', () => {
+  const next = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+  safeStorage.set('gamechat_theme', next);
+  applyTheme(next);
+});
 
-if (themeToggle) {
-  themeToggle.addEventListener('click', () => {
-    const nextTheme = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
-    localStorage.setItem('gamechat_theme', nextTheme);
-    applyTheme(nextTheme);
-  });
-}
-
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').catch((error) => {
+      console.warn('Offline support could not be enabled:', error);
+    });
   });
 }
 
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (installBtn) installBtn.hidden = true;
+});
+installBtn?.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) {
+    astroSourceEl.textContent = 'Use your browser menu or address-bar install icon to install GameChat.';
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
 });
 
-if (installBtn) {
-  installBtn.addEventListener('click', async () => {
-    if (!deferredInstallPrompt) {
-      alert('To install: click the Install icon on the right side of your browser address bar (or Menu -> Apps -> Install GameChat).');
-      return;
-    }
-    deferredInstallPrompt.prompt();
-    await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
-  });
-}
-
-setInterval(() => {
+function refreshIfNewDay() {
   if (new Date().toDateString() !== loadedDateKey) loadHoroscope(false);
-}, 60000);
-
+}
+window.setInterval(refreshIfNewDay, 60000);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && new Date().toDateString() !== loadedDateKey) loadHoroscope(false);
+  if (!document.hidden) refreshIfNewDay();
 });
 
-const savedSign = localStorage.getItem('gamechat_zodiac_sign');
-if (savedSign && ZODIAC_SIGNS.some((s) => s.id === savedSign)) {
-  signSelect.value = savedSign;
-}
+const savedSign = safeStorage.get('gamechat_zodiac_sign');
+if (savedSign && ZODIAC_SIGNS.some((sign) => sign.id === savedSign)) signSelect.value = savedSign;
 
 startGame();
 loadHoroscope(false);
