@@ -9,20 +9,11 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main id="app-layout">
+  <div id="top-bar"><h1>GameChat &amp; Astrology</h1><div><button type="button" id="theme-toggle">Dark</button> <button type="button" id="install-btn" hidden>Install App</button></div></div><main id="app-layout">
     <section id="chat-wrapper" aria-label="Number Guessing Game">
       <header id="chat-header">
         <h1>GameChat</h1>
-        <div class="header-controls">
-          <select id="difficulty-select" aria-label="Select difficulty">
-            <option value="easy">Easy (1-50)</option>
-            <option value="medium" selected>Medium (1-100)</option>
-            <option value="hard">Hard (1-500)</option>
-          </select>
-          <button type="button" id="theme-toggle" aria-label="Toggle dark or light mode">Dark</button>
-          <button type="button" id="install-btn" hidden>Install App</button>
-        </div>
-      </header>
+        <select id="difficulty-select"><option value="easy">Easy (1-50)</option><option value="medium" selected>Medium (1-100)</option><option value="hard">Hard (1-500)</option></select></header>
       <div id="history-bar">Guesses: <span id="guess-history">None yet</span></div>
       <div id="chat-container"></div>
       <form id="chat-form">
