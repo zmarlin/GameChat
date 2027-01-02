@@ -189,3 +189,4 @@ button:hover {
   padding: 6px 12px;
   font-size: 0.82rem;
 }
+#lucky-guess-btn { background-color: #28a745; padding: 6px 10px; font-size: 0.82rem; margin-right: 6px; }

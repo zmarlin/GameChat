@@ -86,3 +86,35 @@ if (savedSign && ZODIAC_SIGNS.some((s) => s.id === savedSign)) {
 
 startGame();
 loadHoroscope();
+let activeLuckyNum = null;
+let loadedDateKey = new Date().toDateString();
+const luckyBtn = document.getElementById('lucky-guess-btn');
+
+const origLoad = loadHoroscope;
+loadHoroscope = async function () {
+  loadedDateKey = new Date().toDateString();
+  const data = await fetchDailyHoroscope(signSelect.value);
+  activeLuckyNum = data.luckyNumber || null;
+  astroDateEl.textContent = data.date;
+  astroReadingEl.textContent = data.reading;
+  astroSourceEl.textContent = `Source: ${data.source}`;
+};
+
+luckyBtn.addEventListener('click', () => {
+  if (!activeLuckyNum) return;
+  if (game.isOver) startGame();
+  if (activeLuckyNum > game.maxNumber) {
+    difficultySelect.value = 'medium';
+    startGame();
+  }
+  guessInput.value = activeLuckyNum;
+  chatForm.dispatchEvent(new Event('submit'));
+});
+
+setInterval(() => {
+  if (new Date().toDateString() !== loadedDateKey) loadHoroscope();
+}, 60000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && new Date().toDateString() !== loadedDateKey) loadHoroscope();
+});
+loadHoroscope();

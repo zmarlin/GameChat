@@ -87,8 +87,7 @@ export async function fetchDailyHoroscope(signId) {
         return {
           date: todayStr,
           reading: `${text} Lucky Number: ${luckyNum}.`,
-          source: 'Live Cosmos Feed'
-        };
+          source: 'Live Cosmos Feed', luckyNumber: luckyNum };
       }
     }
   } catch (_) {
@@ -104,6 +103,5 @@ export async function fetchDailyHoroscope(signId) {
   return {
     date: todayStr,
     reading,
-    source: 'Daily Star Forecast'
-  };
+    source: 'Daily Star Forecast', luckyNumber: luckyNum };
 }
