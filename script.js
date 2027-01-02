@@ -171,22 +171,47 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   });
 }
 
+function isRunningAsInstalledApp() {
+  return window.matchMedia?.('(display-mode: standalone)').matches === true ||
+    window.navigator.standalone === true ||
+    safeStorage.get('gamechat_app_installed') === 'true';
+}
+
+function showInstalledState() {
+  if (!installBtn) return;
+  installBtn.textContent = 'Already installed';
+  installBtn.disabled = true;
+  installBtn.setAttribute('aria-label', 'GameChat is already installed');
+  installBtn.title = 'GameChat is already installed';
+}
+
+if (isRunningAsInstalledApp()) showInstalledState();
+
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
-  deferredInstallPrompt = event;
+  if (!isRunningAsInstalledApp()) deferredInstallPrompt = event;
 });
 window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
-  if (installBtn) installBtn.hidden = true;
+  safeStorage.set('gamechat_app_installed', 'true');
+  showInstalledState();
 });
 installBtn?.addEventListener('click', async () => {
+  if (isRunningAsInstalledApp()) {
+    showInstalledState();
+    return;
+  }
   if (!deferredInstallPrompt) {
-    astroSourceEl.textContent = 'Use your browser menu or address-bar install icon to install GameChat.';
+    astroSourceEl.textContent = 'To install GameChat, use your browser menu or the install icon in the address bar.';
     return;
   }
   deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
+  const choice = await deferredInstallPrompt.userChoice;
   deferredInstallPrompt = null;
+  if (choice?.outcome === 'accepted') {
+    safeStorage.set('gamechat_app_installed', 'true');
+    showInstalledState();
+  }
 });
 
 function refreshIfNewDay() {
