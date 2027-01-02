@@ -18,6 +18,7 @@ const luckyBtn = $('lucky-guess-btn');
 const readAstroBtn = $('read-astro-btn');
 const themeToggle = $('theme-toggle');
 const installBtn = $('install-btn');
+const uninstallBtn = $('uninstall-btn');
 
 const safeStorage = {
   get(key, fallback = null) {
@@ -212,6 +213,27 @@ installBtn?.addEventListener('click', async () => {
     safeStorage.set('gamechat_app_installed', 'true');
     showInstalledState();
   }
+});
+
+uninstallBtn?.addEventListener('click', () => {
+  const ua = navigator.userAgent || '';
+  let instructions;
+  if (/iPhone|iPad|iPod/.test(ua)) {
+    instructions = 'To remove GameChat on iPhone or iPad:\n1. Return to your Home Screen.\n2. Touch and hold the GameChat icon.\n3. Choose Remove App, then Delete App.';
+  } else if (/Android/.test(ua)) {
+    instructions = 'To remove GameChat on Android:\n1. Find the GameChat icon on your Home Screen or in the app drawer.\n2. Touch and hold the icon.\n3. Choose Uninstall (or App info, then Uninstall).';
+  } else if (/Edg\//.test(ua)) {
+    instructions = 'To remove GameChat in Microsoft Edge:\n1. Open the installed GameChat app.\n2. Open its menu (⋯) in the title bar.\n3. Choose App settings or Manage apps, then Uninstall.\nYou can also manage installed apps from edge://apps.';
+  } else if (/Chrome|Chromium/.test(ua)) {
+    instructions = 'To remove GameChat in Google Chrome:\n1. Open the installed GameChat app.\n2. Open its menu (⋮) in the title bar.\n3. Choose Uninstall GameChat.\nYou can also manage installed apps from chrome://apps.';
+  } else if (/Macintosh|Mac OS X/.test(ua)) {
+    instructions = 'To remove GameChat on a Mac, quit the installed app, then remove GameChat from the Applications folder or from Launchpad if your browser installed it there.';
+  } else if (/Windows/.test(ua)) {
+    instructions = 'To remove GameChat on Windows, open Settings → Apps → Installed apps, find GameChat, and choose Uninstall. You may also be able to uninstall it from the app menu.';
+  } else {
+    instructions = 'To remove GameChat, use your device or browser’s installed-app management screen and select GameChat → Uninstall or Remove.';
+  }
+  window.alert(instructions + '\n\nBrowsers do not allow a website to uninstall itself, so these device steps are required.');
 });
 
 function refreshIfNewDay() {
